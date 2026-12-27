@@ -23,55 +23,6 @@
     <style>
       html, body { height: 100%; margin: 0; background: #1b1440; }
       #root { height: 100%; }
-      /* 배포 안내 버튼/오버레이 (게임 코드와 분리된 배포용 UI) */
-      #deploy-guide-btn {
-        position: fixed; right: 10px; z-index: 60;
-        bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        min-height: 36px; padding: 6px 14px; border-radius: 999px;
-        border: 1.5px solid rgba(255, 183, 3, 0.65);
-        background: rgba(27, 20, 64, 0.78); color: #ffd60a;
-        font: 700 13px/1.2 system-ui, "Apple SD Gothic Neo", sans-serif;
-        cursor: pointer; backdrop-filter: blur(4px);
-      }
-      #deploy-guide-btn[hidden] { display: none; }
-      #deploy-guide {
-        position: fixed; inset: 0; z-index: 70; display: none;
-        background: rgba(10, 6, 32, 0.72); padding: 16px;
-        padding-bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-      }
-      #deploy-guide.open { display: flex; align-items: center; justify-content: center; }
-      .deploy-card {
-        width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto;
-        background: #241a52; color: #fff6e0; border: 2px solid rgba(255, 183, 3, 0.55);
-        border-radius: 20px; padding: 20px 22px 24px;
-        font: 15px/1.65 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-        user-select: text; -webkit-user-select: text;
-      }
-      .deploy-card h2 { margin: 0 0 4px; font-size: 22px; color: #ffd60a; }
-      .deploy-card h3 { margin: 20px 0 6px; font-size: 16px; color: #ffd60a; }
-      .deploy-card p, .deploy-card li { color: #e6defc; }
-      .deploy-card ol, .deploy-card ul { margin: 6px 0; padding-left: 22px; }
-      .deploy-card code {
-        background: rgba(0, 0, 0, 0.4); border-radius: 6px; padding: 1px 6px;
-        font: 13px/1.4 ui-monospace, Menlo, monospace; color: #ffe9a8; word-break: break-all;
-      }
-      .deploy-card pre {
-        background: rgba(0, 0, 0, 0.45); border-radius: 12px; padding: 12px 14px;
-        white-space: pre-wrap; word-break: break-word; font: 12.5px/1.55 ui-monospace, Menlo, monospace; color: #e6defc;
-      }
-      .deploy-mode {
-        display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 999px;
-        background: rgba(255, 183, 3, 0.16); border: 1px solid rgba(255, 183, 3, 0.6);
-        color: #ffd60a; font-weight: 700; font-size: 13px;
-      }
-      .deploy-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-      .deploy-actions button {
-        min-height: 40px; padding: 8px 18px; border-radius: 999px; border: none;
-        background: #ffb703; color: #3a2703; font: 700 15px system-ui, sans-serif; cursor: pointer;
-      }
-      .deploy-actions button.secondary {
-        background: transparent; color: #ffd60a; border: 1.5px solid rgba(255, 183, 3, 0.65);
-      }
     </style>
   <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -84,78 +35,6 @@
   <body>
     <div id="root"></div>
 
-    <button id="deploy-guide-btn" type="button" hidden>배포 안내</button>
-    <div id="deploy-guide" role="dialog" aria-modal="true" aria-label="배포 안내">
-      <div class="deploy-card">
-        <h2>분수 마법사 배포 안내</h2>
-        <span class="deploy-mode" id="deploy-mode-label">기록 모드 확인 중…</span>
-        <p>구성은 <strong>GitHub Pages(호스팅) + PWA(홈 화면 설치) + Firebase(로그인·리더보드)</strong>입니다.
-        파일은 <code>index.html</code>과 <code>assets/</code> 폴더(그림·아이콘·매니페스트·서비스 워커)가 한 세트예요.</p>
-
-        <h3>1. Firebase 프로젝트 만들기</h3>
-        <ol>
-          <li>Firebase 콘솔에서 프로젝트 추가 (이름 예: bunsu-mabeobsa)</li>
-          <li>빌드 &gt; Authentication &gt; 시작하기 &gt; <strong>이메일/비밀번호</strong> 사용 설정</li>
-          <li>빌드 &gt; Firestore Database &gt; 데이터베이스 만들기 (프로덕션 모드, 위치 asia-northeast3 서울 권장)</li>
-          <li>프로젝트 설정 &gt; 일반 &gt; 내 앱 &gt; 웹 앱 추가(&lt;/&gt;) &gt; 앱 등록 후 <code>firebaseConfig</code> 값 복사</li>
-        </ol>
-
-        <h3>2. 게임 파일에 설정값 넣기</h3>
-        <p><code>index.html</code> 안에서 <code>firebaseConfig</code>를 찾아 복사한 값으로 교체하세요.
-        설정값이 비어 있으면 게임은 <strong>로컬 기록 모드</strong>(같은 기기에서만 기록 유지)로 동작합니다.
-        로그인은 이름 뒤에 임의 도메인을 붙인 이메일로 변환해 처리하므로, 플레이어는 이름과 비밀번호만 쓰면 돼요.</p>
-
-        <h3>3. Firestore 보안 규칙</h3>
-        <p>Firestore &gt; 규칙 탭에 아래를 붙여넣고 게시하세요.</p>
-        <pre id="deploy-rules">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /scores/{doc} {
-      allow read: if true;
-      allow create: if request.auth != null
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.score is int
-        &amp;&amp; request.resource.data.score &gt;= 0
-        &amp;&amp; request.resource.data.score &lt;= 10000000;
-      allow update, delete: if false;
-    }
-    match /players/{uid} {
-      allow read: if true;
-      allow write: if request.auth != null &amp;&amp; request.auth.uid == uid;
-    }
-  }
-}</pre>
-        <div class="deploy-actions">
-          <button type="button" class="secondary" id="deploy-copy-rules">규칙 복사</button>
-        </div>
-
-        <h3>4. GitHub에 올리기</h3>
-        <ol>
-          <li>GitHub에서 새 저장소 생성 (예: bunsu-mabeobsa, Public)</li>
-          <li><code>index.html</code>과 <code>assets/</code> 폴더를 저장소에 업로드</li>
-          <li><code>assets/sw.js</code>를 저장소 <strong>루트</strong>에도 <code>sw.js</code>로 복사 (오프라인 캐시가 전체 페이지를 맡으려면 루트에 있어야 해요)</li>
-          <li>저장소 Settings &gt; Pages &gt; Branch: main / (root) 선택 후 저장</li>
-          <li>잠시 뒤 <code>https://&lt;아이디&gt;.github.io/bunsu-mabeobsa/</code> 주소로 접속 가능</li>
-        </ol>
-
-        <h3>5. PWA 설치 확인</h3>
-        <ul>
-          <li>안드로이드 Chrome: 주소 접속 후 메뉴 &gt; 앱 설치 또는 홈 화면에 추가</li>
-          <li>아이폰 Safari: 공유 버튼 &gt; 홈 화면에 추가</li>
-          <li>6/12 분수 괴물 아이콘으로 숏컷이 생기고 전체 화면으로 실행돼요</li>
-        </ul>
-
-        <h3>업데이트할 때</h3>
-        <p>파일을 고쳐 GitHub에 다시 올리면 반영됩니다. 서비스 워커 캐시 때문에 바로 안 바뀌면
-        <code>sw.js</code>의 <code>CACHE</code> 버전 숫자(v1 → v2)를 올려주세요.
-        Firebase 설정값(apiKey 등)은 공개돼도 되는 값이고, 보안은 위 규칙으로 막습니다.
-        점수는 클라이언트에서 보내므로 완전한 조작 방지는 어렵고, 규칙의 점수 상한으로 1차 방어만 합니다.</p>
-
-        <div class="deploy-actions">
-          <button type="button" id="deploy-close">닫기</button>
-        </div>
-      </div>
-    </div>
 
     <script>
       // =====================================================================
@@ -188,51 +67,12 @@ Error generating stack: `+n.message+`
 
     </script>
     <script>
-      // 배포 안내 버튼: 로그인(첫) 화면에서만 보여준다
-      (function () {
-        var btn = document.getElementById("deploy-guide-btn");
-        var guide = document.getElementById("deploy-guide");
-        var label = document.getElementById("deploy-mode-label");
-        var cfg = window.firebaseConfig || {};
-        var online = !!(cfg.apiKey && cfg.projectId);
-        label.textContent = online
-          ? "현재 모드: Firebase 온라인 기록"
-          : "현재 모드: 로컬 기록 (firebaseConfig가 비어 있어요)";
-        btn.textContent = online ? "배포 안내" : "배포 안내 · 로컬 기록 중";
-        function syncButton() {
-          btn.hidden = !document.getElementById("player-name") || guide.classList.contains("open");
-        }
-        new MutationObserver(syncButton).observe(document.getElementById("root"), {
-          childList: true, subtree: true
-        });
-        syncButton();
-        btn.addEventListener("click", function () {
-          guide.classList.add("open");
-          syncButton();
-        });
-        document.getElementById("deploy-close").addEventListener("click", function () {
-          guide.classList.remove("open");
-          syncButton();
-        });
-        guide.addEventListener("click", function (e) {
-          if (e.target === guide) { guide.classList.remove("open"); syncButton(); }
-        });
-        var copyBtn = document.getElementById("deploy-copy-rules");
-        copyBtn.addEventListener("click", function () {
-          var text = document.getElementById("deploy-rules").textContent;
-          function done() { copyBtn.textContent = "복사됐어요!"; setTimeout(function () { copyBtn.textContent = "규칙 복사"; }, 1600); }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, function () {});
-          }
-        });
-      })();
-
       // PWA 서비스 워커 등록 (배포된 최상위 페이지에서만)
       // 루트 sw.js를 먼저 찾고, 없으면 assets/sw.js로 폴백한다.
       if ("serviceWorker" in navigator && window.top === window.self) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("sw.js").catch(function () {
-            return navigator.serviceWorker.register("data:application/javascript;base64,Ly8g67aE7IiYIOuniOuyleyCrCDshJzruYTsiqQg7JuM7LukIChQV0Eg7Jik7ZSE65287J24IOy6kOyLnCkKLy8g67Cw7Y+s7ZWgIOuVjOuKlCDsnbQg7YyM7J287J2EIOyggOyepeyGjCDro6jtirgoaW5kZXguaHRtbCDsmIYp7JeQIHN3Lmpz66GcIOuzteyCrO2VmOyEuOyalC4KLy8g6rKM7J6E7J2EIOyXheuNsOydtO2KuO2WiOuKlOuNsCDtmZTrqbTsnbQg7JWIIOuwlOuAjOuptCDslYTrnpggQ0FDSEUg67KE7KCEIOyIq+yekOulvCDsmKzroKTso7zshLjsmpQuCmNvbnN0IENBQ0hFID0gJ2J1bnN1LW1hYmVvYnNhLXYxJzsKCi8vIOuTseuhnSDsnITsuZgo66Oo7Yq4KSDquLDspIAg6rK966Gc66GcIOy6kOyLnCDrqqnroZ3snYQg66eM65Og64ukCmNvbnN0IHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGU7CmNvbnN0IEFTU0VUUyA9IFsKICAnJywKICAnaW5kZXguaHRtbCcsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsCiAgJ2Fzc2V0cy9pY29uLTE5Mi5wbmcnLAogICdhc3NldHMvaWNvbi01MTIucG5nJywKICAnYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nJywKICAnYXNzZXRzL2Zhdmljb24ucG5nJywKICAnYXNzZXRzL2JnLWZvcmVzdC53ZWJwJywKICAnYXNzZXRzL2JnLWNhdmUud2VicCcsCiAgJ2Fzc2V0cy9iZy12b2xjYW5vLndlYnAnLAogICdhc3NldHMvYmctY2FzdGxlLndlYnAnLAogICdhc3NldHMvaGVyby53ZWJwJywKICAnYXNzZXRzL2hlcm8td2Fsay1hLndlYnAnLAogICdhc3NldHMvaGVyby13YWxrLWIud2VicCcsCiAgJ2Fzc2V0cy9oZXJvLWF0dGFjay53ZWJwJywKICAnYXNzZXRzL2hlcm8tZmFpbC53ZWJwJywKICAnYXNzZXRzL2hlcm8tY2hhcmdlLndlYnAnLAogICdhc3NldHMvaGVyby1odXJ0LndlYnAnLAogICdhc3NldHMvaGVyby1jaGVlci53ZWJwJywKICAnYXNzZXRzL2hlcm8tdmljdG9yeS53ZWJwJywKICAnYXNzZXRzL3N1bW1vbmVyLndlYnAnLAogICdhc3NldHMvYm9zcy53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTAud2VicCcsCiAgJ2Fzc2V0cy9kaWdpdC0xLndlYnAnLAogICdhc3NldHMvZGlnaXQtMi53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTMud2VicCcsCiAgJ2Fzc2V0cy9kaWdpdC00LndlYnAnLAogICdhc3NldHMvZGlnaXQtNS53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTYud2VicCcsCiAgJ2Fzc2V0cy9kaWdpdC03LndlYnAnLAogICdhc3NldHMvZGlnaXQtOC53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTkud2VicCcsCiAgJ2Fzc2V0cy9lbmRpbmctMS1zaGllbGQud2VicCcsCiAgJ2Fzc2V0cy9lbmRpbmctMi1kYXJrbmVzcy53ZWJwJywKICAnYXNzZXRzL2VuZGluZy0zLXJlY29nbml6ZS53ZWJwJywKICAnYXNzZXRzL2VuZGluZy00LXJlYWxpemUud2VicCcsCiAgJ2Fzc2V0cy9lbmRpbmctNS1zdGFmZi53ZWJwJywKICAnYXNzZXRzL2VuZGluZy02LXJldHVybi53ZWJwJywKICAnYXNzZXRzL2VuZGluZy03LXBlYWNlLndlYnAnLAogICdhc3NldHMvZW5kaW5nLTgtZmluYWxlLndlYnAnLApdLm1hcCgocGF0aCkgPT4gc2NvcGUgKyBwYXRoKTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMKICAgICAgLm9wZW4oQ0FDSEUpCiAgICAgIC8vIO2MjOydvCDtlZjrgpjqsIAg7JeG7Ja064+EIOyEpOy5mOqwgCDsi6TtjKjtlZjsp4Ag7JWK6rKMIOqwnOuzhCDsupDsi5wKICAgICAgLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIFByb21pc2UuYWxsKEFTU0VUUy5tYXAoKHVybCkgPT4gY2FjaGUuYWRkKHVybCkuY2F0Y2goKCkgPT4ge30pKSksCiAgICAgICkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKSwKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzCiAgICAgIC5rZXlzKCkKICAgICAgLnRoZW4oKGtleXMpID0+CiAgICAgICAgUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSwKICAgICAgKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSksCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgKGUpID0+IHsKICBjb25zdCB1cmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBsb2NhdGlvbi5vcmlnaW4pIHJldHVybjsgLy8gRmlyZWJhc2Ug65OxIOyZuOu2gCDsmpTssq3snYAg64Sk7Yq47JuM7YGs66GcCiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QpLnRoZW4oCiAgICAgIChoaXQpID0+CiAgICAgICAgaGl0IHx8CiAgICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjYWNoZSkgPT4gY2FjaGUucHV0KGUucmVxdWVzdCwgY29weSkpOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICAgIC5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goc2NvcGUgKyAnaW5kZXguaHRtbCcpKSwKICAgICksCiAgKTsKfSk7Cg==");
+            return navigator.serviceWorker.register("data:application/javascript;base64,Ly8g67aE7IiYIOuniOuyleyCrCDshJzruYTsiqQg7JuM7LukIChQV0Eg7Jik7ZSE65287J24IOy6kOyLnCkKLy8g67Cw7Y+s7ZWgIOuVjOuKlCDsnbQg7YyM7J287J2EIOyggOyepeyGjCDro6jtirgoaW5kZXguaHRtbCDsmIYp7JeQIHN3Lmpz66GcIOuzteyCrO2VmOyEuOyalC4KLy8g6rKM7J6E7J2EIOyXheuNsOydtO2KuO2WiOuKlOuNsCDtmZTrqbTsnbQg7JWIIOuwlOuAjOuptCDslYTrnpggQ0FDSEUg67KE7KCEIOyIq+yekOulvCDsmKzroKTso7zshLjsmpQuCmNvbnN0IENBQ0hFID0gJ2J1bnN1LW1hYmVvYnNhLXYyJzsKCi8vIOuTseuhnSDsnITsuZgo66Oo7Yq4KSDquLDspIAg6rK966Gc66GcIOy6kOyLnCDrqqnroZ3snYQg66eM65Og64ukCmNvbnN0IHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGU7CmNvbnN0IEFTU0VUUyA9IFsKICAnJywKICAnaW5kZXguaHRtbCcsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsCiAgJ2Fzc2V0cy9pY29uLTE5Mi5wbmcnLAogICdhc3NldHMvaWNvbi01MTIucG5nJywKICAnYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nJywKICAnYXNzZXRzL2Zhdmljb24ucG5nJywKICAnYXNzZXRzL2JnLWZvcmVzdC53ZWJwJywKICAnYXNzZXRzL2JnLWNhdmUud2VicCcsCiAgJ2Fzc2V0cy9iZy12b2xjYW5vLndlYnAnLAogICdhc3NldHMvYmctY2FzdGxlLndlYnAnLAogICdhc3NldHMvaGVyby53ZWJwJywKICAnYXNzZXRzL2hlcm8td2Fsay1hLndlYnAnLAogICdhc3NldHMvaGVyby13YWxrLWIud2VicCcsCiAgJ2Fzc2V0cy9oZXJvLWF0dGFjay53ZWJwJywKICAnYXNzZXRzL2hlcm8tZmFpbC53ZWJwJywKICAnYXNzZXRzL2hlcm8tY2hhcmdlLndlYnAnLAogICdhc3NldHMvaGVyby1odXJ0LndlYnAnLAogICdhc3NldHMvaGVyby1jaGVlci53ZWJwJywKICAnYXNzZXRzL2hlcm8tdmljdG9yeS53ZWJwJywKICAnYXNzZXRzL3N1bW1vbmVyLndlYnAnLAogICdhc3NldHMvYm9zcy53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTAud2VicCcsCiAgJ2Fzc2V0cy9kaWdpdC0xLndlYnAnLAogICdhc3NldHMvZGlnaXQtMi53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTMud2VicCcsCiAgJ2Fzc2V0cy9kaWdpdC00LndlYnAnLAogICdhc3NldHMvZGlnaXQtNS53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTYud2VicCcsCiAgJ2Fzc2V0cy9kaWdpdC03LndlYnAnLAogICdhc3NldHMvZGlnaXQtOC53ZWJwJywKICAnYXNzZXRzL2RpZ2l0LTkud2VicCcsCiAgJ2Fzc2V0cy9lbmRpbmctMS1zaGllbGQud2VicCcsCiAgJ2Fzc2V0cy9lbmRpbmctMi1kYXJrbmVzcy53ZWJwJywKICAnYXNzZXRzL2VuZGluZy0zLXJlY29nbml6ZS53ZWJwJywKICAnYXNzZXRzL2VuZGluZy00LXJlYWxpemUud2VicCcsCiAgJ2Fzc2V0cy9lbmRpbmctNS1zdGFmZi53ZWJwJywKICAnYXNzZXRzL2VuZGluZy02LXJldHVybi53ZWJwJywKICAnYXNzZXRzL2VuZGluZy03LXBlYWNlLndlYnAnLAogICdhc3NldHMvZW5kaW5nLTgtZmluYWxlLndlYnAnLApdLm1hcCgocGF0aCkgPT4gc2NvcGUgKyBwYXRoKTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMKICAgICAgLm9wZW4oQ0FDSEUpCiAgICAgIC8vIO2MjOydvCDtlZjrgpjqsIAg7JeG7Ja064+EIOyEpOy5mOqwgCDsi6TtjKjtlZjsp4Ag7JWK6rKMIOqwnOuzhCDsupDsi5wKICAgICAgLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIFByb21pc2UuYWxsKEFTU0VUUy5tYXAoKHVybCkgPT4gY2FjaGUuYWRkKHVybCkuY2F0Y2goKCkgPT4ge30pKSksCiAgICAgICkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKSwKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzCiAgICAgIC5rZXlzKCkKICAgICAgLnRoZW4oKGtleXMpID0+CiAgICAgICAgUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSwKICAgICAgKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSksCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgKGUpID0+IHsKICBjb25zdCB1cmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBsb2NhdGlvbi5vcmlnaW4pIHJldHVybjsgLy8gRmlyZWJhc2Ug65OxIOyZuOu2gCDsmpTssq3snYAg64Sk7Yq47JuM7YGs66GcCiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QpLnRoZW4oCiAgICAgIChoaXQpID0+CiAgICAgICAgaGl0IHx8CiAgICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjYWNoZSkgPT4gY2FjaGUucHV0KGUucmVxdWVzdCwgY29weSkpOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICAgIC5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goc2NvcGUgKyAnaW5kZXguaHRtbCcpKSwKICAgICksCiAgKTsKfSk7Cg==");
           }).catch(function () { /* 오프라인 캐시 없이도 게임은 동작 */ });
         });
       }
